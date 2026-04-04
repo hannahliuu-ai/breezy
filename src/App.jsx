@@ -310,9 +310,11 @@ function OnboardingScreen({ profile, onComplete }) {
 
 // ─── HOME SCREEN ─────────────────────────────────────────
 
-function HomeScreen({ profile, friends, recsGiven, onNavigate }) {
+function HomeScreen({ profile, friends, recsGiven, onNavigate, inviteCodes }) {
   const matchReady = recsGiven >= 2
   const needHelp = friends.filter(f => !f.already_recommended)
+  const availableCodes = inviteCodes.filter(c => !c.used_by)
+  const usedCodes = inviteCodes.filter(c => c.used_by)
 
   return (
     <div style={{ padding: "32px 24px" }}>
@@ -352,8 +354,10 @@ function HomeScreen({ profile, friends, recsGiven, onNavigate }) {
 
       {friends.length === 0 && (
         <div style={{ background: F.card, border: `1px solid ${F.border}`, borderRadius: 16, padding: "24px 20px", textAlign: "center" }}>
-          <p style={{ fontFamily: F.sans, fontSize: 13, color: F.muted }}>No friends yet. Share your invite code to get started!</p>
-          <p style={{ fontFamily: F.sans, fontSize: 18, fontWeight: 700, color: F.dark, marginTop: 8, letterSpacing: "0.1em" }}>{profile.invite_code}</p>
+          <p style={{ fontFamily: F.sans, fontSize: 13, color: F.muted }}>No friends yet. Share an invite code to get started!</p>
+          {availableCodes.length > 0 && (
+            <p style={{ fontFamily: F.sans, fontSize: 18, fontWeight: 700, color: F.dark, marginTop: 8, letterSpacing: "0.1em" }}>{availableCodes[0].invite_code}</p>
+          )}
         </div>
       )}
 
@@ -380,11 +384,29 @@ function HomeScreen({ profile, friends, recsGiven, onNavigate }) {
         </div>
       ))}
 
-      {/* Invite code */}
-      <div style={{ marginTop: 28, background: F.card, border: `1px solid ${F.border}`, borderRadius: 16, padding: "20px", textAlign: "center" }}>
-        <Label>Your invite code</Label>
-        <p style={{ fontFamily: F.sans, fontSize: 22, fontWeight: 700, color: F.dark, letterSpacing: "0.12em", margin: "4px 0" }}>{profile.invite_code}</p>
-        <p style={{ fontFamily: F.sans, fontSize: 11, color: F.muted }}>Share with close friends to grow your circle</p>
+      {/* Invite codes */}
+      <div style={{ marginTop: 28, background: F.card, border: `1px solid ${F.border}`, borderRadius: 16, padding: "20px" }}>
+        <Label>Your invite codes</Label>
+        <p style={{ fontFamily: F.sans, fontSize: 11, color: F.muted, margin: "0 0 14px" }}>Share with close friends to grow your circle</p>
+        {availableCodes.length === 0 && inviteCodes.length === 0 && (
+          <p style={{ fontFamily: F.sans, fontSize: 13, color: F.muted, textAlign: "center" }}>No invite codes yet</p>
+        )}
+        {inviteCodes.map((code, i) => (
+          <div key={i} style={{
+            display: "flex", alignItems: "center", justifyContent: "space-between",
+            padding: "12px 16px", borderRadius: 12, marginBottom: 6,
+            background: code.used_by ? "#F7F3EE" : F.accentBg,
+            border: code.used_by ? "1px solid #EEEAE4" : `1px solid ${F.accent}`,
+          }}>
+            <span style={{
+              fontFamily: F.sans, fontSize: 16, fontWeight: 700, color: code.used_by ? F.light : F.dark,
+              letterSpacing: "0.1em", textDecoration: code.used_by ? "line-through" : "none",
+            }}>{code.invite_code}</span>
+            <span style={{ fontFamily: F.sans, fontSize: 11, fontWeight: 500, color: code.used_by ? F.light : F.green }}>
+              {code.used_by ? "Used" : "Available"}
+            </span>
+          </div>
+        ))}
       </div>
     </div>
   )
@@ -1103,6 +1125,7 @@ export default function App() {
   const [selectedPerson, setSelectedPerson] = useState(null)
   const [personVouches, setPersonVouches] = useState([])
   const [weeklyMatch, setWeeklyMatch] = useState(null)
+  const [inviteCodes, setInviteCodes] = useState([])
 
   // Auth listener
   useEffect(() => {
@@ -1145,6 +1168,10 @@ export default function App() {
     // Weekly match
     const { data: matchData } = await supabase.rpc("get_weekly_match", { uid: session.user.id })
     setWeeklyMatch(matchData && matchData.length > 0 ? matchData[0] : null)
+
+    // Invite codes
+    const { data: codes } = await supabase.from("invites").select("invite_code, used_by").eq("inviter_id", session.user.id)
+    setInviteCodes(codes || [])
   }, [session])
 
   useEffect(() => { refreshData() }, [refreshData])
@@ -1235,7 +1262,7 @@ export default function App() {
         </div>
       </div>
 
-      {screen === "home" && <HomeScreen profile={profile} friends={friends} recsGiven={recsGiven} onNavigate={navigate} />}
+      {screen === "home" && <HomeScreen profile={profile} friends={friends} recsGiven={recsGiven} onNavigate={navigate} inviteCodes={inviteCodes} />}
       {screen === "recommend" && selectedFriend && <RecommendScreen forFriend={selectedFriend} circlePeople={circlePeople} onBack={() => setScreen("home")} onSubmit={handleRec} />}
       {screen === "match" && <MatchScreen profile={profile} matchData={weeklyMatch} onBack={() => setScreen("home")} onRespond={handleMatchRespond} />}
       {screen === "circle" && <CircleScreen profile={profile} circlePeople={circlePeople} onNavigate={navigate} />}
