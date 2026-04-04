@@ -498,6 +498,35 @@ function CircleScreen({ profile, circlePeople, onNavigate }) {
         <span style={{ color: F.muted }}>→</span>
       </div>
 
+      {/* Interests CTA */}
+      <div
+        onClick={() => onNavigate("interests")}
+        style={{
+          marginTop: 10, cursor: "pointer",
+          background: Object.keys(profile.interests || {}).length === INTEREST_CATEGORIES.length
+            ? "linear-gradient(135deg, #EDE5FF 0%, #E0D5F5 100%)"
+            : "linear-gradient(135deg, #F5F0FF 0%, #EDE5FF 100%)",
+          borderRadius: 16, padding: "18px 20px",
+          border: Object.keys(profile.interests || {}).length === INTEREST_CATEGORIES.length ? "1px solid #C5B8E0" : "1px solid #DDD5F0",
+          display: "flex", alignItems: "center", justifyContent: "space-between",
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <span style={{ fontSize: 22 }}>{Object.keys(profile.interests || {}).length === INTEREST_CATEGORIES.length ? "🎯" : "✨"}</span>
+          <div>
+            <p style={{ fontFamily: F.sans, fontWeight: 600, fontSize: 13, color: F.dark, margin: 0 }}>
+              {Object.keys(profile.interests || {}).length === INTEREST_CATEGORIES.length ? "Interests complete" : "Your interests"}
+            </p>
+            <p style={{ fontFamily: F.sans, fontSize: 11, color: F.muted, margin: "2px 0 0" }}>
+              {Object.keys(profile.interests || {}).length === INTEREST_CATEGORIES.length
+                ? "Music, food, hobbies & more — tap to update"
+                : "Tell us what you're into for better matches"}
+            </p>
+          </div>
+        </div>
+        <span style={{ color: F.muted }}>→</span>
+      </div>
+
       <div style={{ marginTop: 28 }}><Label>People your friends know</Label></div>
 
       {circlePeople.length === 0 && (
@@ -561,14 +590,14 @@ function ProfileScreen({ person, profile, vouches, onBack }) {
 
       {/* Tabs */}
       <div style={{ display: "flex", marginTop: 24, background: "#F0E9DF", borderRadius: 12, padding: 3 }}>
-        {[{ key: "friends", label: "Friend insights", icon: "👥" }, { key: "compat", label: "Compatibility", icon: "✨" }].map(t => (
+        {[{ key: "friends", label: "Vouches", icon: "👥" }, { key: "compat", label: "Compatibility", icon: "✨" }, { key: "interests", label: "Interests", icon: "🎯" }].map(t => (
           <button key={t.key} onClick={() => setTab(t.key)} style={{
             flex: 1, padding: "10px 0", borderRadius: 10, border: "none", cursor: "pointer",
             background: tab === t.key ? "#FFFCF8" : "transparent",
-            fontFamily: F.sans, fontSize: 12, fontWeight: 600,
+            fontFamily: F.sans, fontSize: 11, fontWeight: 600,
             color: tab === t.key ? F.dark : F.muted, transition: "all 0.2s ease",
-            display: "flex", alignItems: "center", justifyContent: "center", gap: 5,
-          }}><span style={{ fontSize: 13 }}>{t.icon}</span> {t.label}</button>
+            display: "flex", alignItems: "center", justifyContent: "center", gap: 4,
+          }}><span style={{ fontSize: 12 }}>{t.icon}</span> {t.label}</button>
         ))}
       </div>
 
@@ -641,6 +670,19 @@ function ProfileScreen({ person, profile, vouches, onBack }) {
           )}
         </div>
       )}
+
+      {tab === "interests" && (
+        <div style={{ marginTop: 20 }}>
+          <InterestOverlap myInterests={profile.interests} theirInterests={person.interests} theirName={person.name} />
+          {(!profile.interests || Object.keys(profile.interests).length === 0) && (
+            <div style={{ background: "#F5F0FF", border: "1px solid #DDD5F0", borderRadius: 16, padding: "24px 20px", textAlign: "center" }}>
+              <span style={{ fontSize: 28, display: "block", marginBottom: 8 }}>✨</span>
+              <p style={{ fontFamily: F.sans, fontWeight: 600, fontSize: 14, color: F.dark, margin: "0 0 4px" }}>Fill out your interests first</p>
+              <p style={{ fontFamily: F.sans, fontSize: 12, color: F.muted, margin: 0 }}>Go to Circle → Your interests to see overlap</p>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   )
 }
@@ -699,6 +741,354 @@ function QuestionnaireScreen({ profile, onBack, onSave }) {
   )
 }
 
+// ─── INTERESTS DATA ──────────────────────────────────────
+
+const INTEREST_CATEGORIES = [
+  { key: "music", title: "Music you vibe with", emoji: "🎵", multi: true, options: [
+    { value: "rnb", label: "R&B / Soul", emoji: "💜" },
+    { value: "hiphop", label: "Hip-Hop / Rap", emoji: "🎤" },
+    { value: "pop", label: "Pop", emoji: "🎶" },
+    { value: "indie", label: "Indie / Alt", emoji: "🎸" },
+    { value: "electronic", label: "Electronic / House", emoji: "🎧" },
+    { value: "jazz", label: "Jazz", emoji: "🎷" },
+    { value: "country", label: "Country", emoji: "🤠" },
+    { value: "latin", label: "Latin / Reggaeton", emoji: "💃" },
+    { value: "kpop", label: "K-Pop", emoji: "🇰🇷" },
+    { value: "classical", label: "Classical", emoji: "🎻" },
+  ]},
+  { key: "food", title: "Cuisines you love", emoji: "🍽️", multi: true, options: [
+    { value: "japanese", label: "Japanese", emoji: "🍣" },
+    { value: "italian", label: "Italian", emoji: "🍝" },
+    { value: "mexican", label: "Mexican", emoji: "🌮" },
+    { value: "thai", label: "Thai", emoji: "🍜" },
+    { value: "korean", label: "Korean", emoji: "🥘" },
+    { value: "indian", label: "Indian", emoji: "🍛" },
+    { value: "mediterranean", label: "Mediterranean", emoji: "🫒" },
+    { value: "chinese", label: "Chinese", emoji: "🥟" },
+    { value: "french", label: "French", emoji: "🥐" },
+    { value: "american", label: "American / BBQ", emoji: "🍔" },
+  ]},
+  { key: "hobbies", title: "How you spend free time", emoji: "🏃", multi: true, options: [
+    { value: "fitness", label: "Gym / Fitness", emoji: "💪" },
+    { value: "cooking", label: "Cooking", emoji: "👨‍🍳" },
+    { value: "reading", label: "Reading", emoji: "📚" },
+    { value: "hiking", label: "Hiking / Nature", emoji: "🥾" },
+    { value: "gaming", label: "Gaming", emoji: "🎮" },
+    { value: "art", label: "Art / Design", emoji: "🎨" },
+    { value: "music-play", label: "Playing music", emoji: "🎹" },
+    { value: "sports", label: "Team sports", emoji: "⚽" },
+    { value: "travel", label: "Traveling", emoji: "✈️" },
+    { value: "yoga", label: "Yoga / Meditation", emoji: "🧘" },
+    { value: "photography", label: "Photography", emoji: "📸" },
+    { value: "dancing", label: "Dancing", emoji: "💃" },
+  ]},
+  { key: "shows", title: "What you're watching", emoji: "📺", multi: true, options: [
+    { value: "reality", label: "Reality TV", emoji: "🌹" },
+    { value: "comedy", label: "Comedy", emoji: "😂" },
+    { value: "drama", label: "Drama", emoji: "🎭" },
+    { value: "thriller", label: "Thriller / Crime", emoji: "🔍" },
+    { value: "scifi", label: "Sci-Fi", emoji: "🚀" },
+    { value: "documentary", label: "Documentaries", emoji: "🎥" },
+    { value: "anime", label: "Anime", emoji: "⭐" },
+    { value: "romance", label: "Romance", emoji: "💕" },
+    { value: "horror", label: "Horror", emoji: "👻" },
+    { value: "sports-tv", label: "Sports", emoji: "🏀" },
+  ]},
+  { key: "dateIdeas", title: "Your ideal date looks like", emoji: "💫", multi: true, options: [
+    { value: "dinner", label: "Trying a new restaurant", emoji: "🍷" },
+    { value: "museum", label: "Museum / Gallery", emoji: "🖼️" },
+    { value: "concert", label: "Live music / Concert", emoji: "🎵" },
+    { value: "outdoors", label: "Park / Outdoor activity", emoji: "🌳" },
+    { value: "coffee", label: "Coffee shop hangs", emoji: "☕" },
+    { value: "cooking-date", label: "Cooking together", emoji: "🥘" },
+    { value: "movie", label: "Movie night", emoji: "🎬" },
+    { value: "market", label: "Farmers market / Flea", emoji: "🛍️" },
+    { value: "active", label: "Something active", emoji: "🚴" },
+    { value: "bar", label: "Cocktail bar", emoji: "🍸" },
+  ]},
+  { key: "values", title: "What matters most to you", emoji: "💎", multi: true, options: [
+    { value: "family", label: "Family closeness", emoji: "👨‍👩‍👧" },
+    { value: "ambition", label: "Career ambition", emoji: "🚀" },
+    { value: "humor", label: "Sense of humor", emoji: "😄" },
+    { value: "honesty", label: "Radical honesty", emoji: "💬" },
+    { value: "adventure", label: "Spontaneity", emoji: "🎲" },
+    { value: "stability", label: "Stability", emoji: "🏠" },
+    { value: "growth", label: "Personal growth", emoji: "🌱" },
+    { value: "creativity", label: "Creativity", emoji: "✨" },
+    { value: "kindness", label: "Kindness first", emoji: "🤲" },
+    { value: "independence", label: "Independence", emoji: "🦅" },
+  ]},
+]
+
+// ─── INTERESTS SCREEN ────────────────────────────────────
+
+function InterestsScreen({ profile, onBack, onSave }) {
+  const [catIdx, setCatIdx] = useState(0)
+  const [picks, setPicks] = useState(profile.interests || {})
+  const [done, setDone] = useState(false)
+  const cat = INTEREST_CATEGORIES[catIdx]
+
+  const toggle = (value) => {
+    setPicks(prev => {
+      const current = prev[cat.key] || []
+      const updated = current.includes(value)
+        ? current.filter(v => v !== value)
+        : current.length < 5 ? [...current, value] : current
+      return { ...prev, [cat.key]: updated }
+    })
+  }
+
+  const next = () => {
+    if (catIdx < INTEREST_CATEGORIES.length - 1) setCatIdx(i => i + 1)
+    else { onSave(picks); setDone(true) }
+  }
+
+  const currentPicks = picks[cat?.key] || []
+
+  if (done) return (
+    <div style={{ padding: "32px 24px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: 420 }}>
+      <div style={{ width: 100, height: 100, borderRadius: "50%", background: "linear-gradient(135deg, #F0E5FF, #E0D5F5)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 44, marginBottom: 20 }}>🎯</div>
+      <p style={{ fontFamily: F.serif, fontSize: 24, color: F.dark, margin: "0 0 6px", textAlign: "center" }}>Interests saved!</p>
+      <p style={{ fontFamily: F.sans, fontSize: 13, color: F.muted, textAlign: "center", maxWidth: 280, margin: "0 0 28px", lineHeight: 1.5 }}>
+        We'll now match you with people who share your taste — not just what your friends think.
+      </p>
+      <Btn onClick={onBack} style={{ padding: "14px 40px" }}>Back to circle</Btn>
+    </div>
+  )
+
+  return (
+    <div style={{ padding: "32px 24px" }}>
+      <Back onClick={onBack} label="Circle" />
+
+      {/* Progress */}
+      <div style={{ display: "flex", gap: 3, marginBottom: 28 }}>
+        {INTEREST_CATEGORIES.map((_, i) => (
+          <div key={i} style={{ flex: 1, height: 3, borderRadius: 2, background: i < catIdx ? F.green : i === catIdx ? "#9B7ED8" : "#E8E0D6", transition: "background 0.3s" }} />
+        ))}
+      </div>
+
+      <p style={{ fontFamily: F.sans, fontSize: 11, color: F.muted, margin: "0 0 4px" }}>{catIdx + 1} of {INTEREST_CATEGORIES.length}</p>
+      <p style={{ fontFamily: F.serif, fontSize: 26, color: F.dark, margin: "0 0 6px", lineHeight: 1.3 }}>
+        {cat.emoji} {cat.title}
+      </p>
+      <p style={{ fontFamily: F.sans, fontSize: 12, color: F.muted, margin: "0 0 20px" }}>
+        Pick up to 5 — {currentPicks.length}/5 selected
+      </p>
+
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+        {cat.options.map(opt => {
+          const sel = currentPicks.includes(opt.value)
+          return (
+            <div key={opt.value} onClick={() => toggle(opt.value)} style={{
+              display: "flex", alignItems: "center", gap: 8,
+              padding: "12px 16px", borderRadius: 14, cursor: "pointer",
+              background: sel ? "#F3EDFF" : F.card,
+              border: sel ? "2px solid #9B7ED8" : `1px solid ${F.border}`,
+              transition: "all 0.15s ease",
+            }}>
+              <span style={{ fontSize: 18 }}>{opt.emoji}</span>
+              <span style={{ fontFamily: F.sans, fontSize: 13, fontWeight: sel ? 600 : 400, color: sel ? "#5B3E96" : F.dark }}>
+                {opt.label}
+              </span>
+            </div>
+          )
+        })}
+      </div>
+
+      <div style={{ display: "flex", gap: 12, marginTop: 28 }}>
+        {catIdx > 0 && (
+          <button onClick={() => setCatIdx(i => i - 1)} style={{ background: "none", border: `1.5px solid ${F.border}`, borderRadius: 14, padding: "14px 0", flex: 1, fontFamily: F.sans, fontSize: 14, fontWeight: 500, color: F.mid, cursor: "pointer" }}>
+            Back
+          </button>
+        )}
+        <Btn full onClick={next} disabled={currentPicks.length === 0}>
+          {catIdx === INTEREST_CATEGORIES.length - 1 ? "Save interests" : `Next →`}
+        </Btn>
+      </div>
+    </div>
+  )
+}
+
+// ─── INTERESTS OVERLAP DISPLAY ───────────────────────────
+
+function InterestOverlap({ myInterests, theirInterests, theirName }) {
+  if (!myInterests || !theirInterests || Object.keys(myInterests).length === 0 || Object.keys(theirInterests).length === 0) return null
+
+  const overlaps = []
+  let totalShared = 0, totalCategories = 0
+
+  for (const cat of INTEREST_CATEGORIES) {
+    const mine = myInterests[cat.key] || []
+    const theirs = theirInterests[cat.key] || []
+    if (mine.length === 0 || theirs.length === 0) continue
+    totalCategories++
+    const shared = mine.filter(v => theirs.includes(v))
+    if (shared.length > 0) {
+      totalShared++
+      overlaps.push({
+        category: cat.title,
+        emoji: cat.emoji,
+        shared: shared.map(v => {
+          const opt = cat.options.find(o => o.value === v)
+          return opt ? { label: opt.label, emoji: opt.emoji } : { label: v, emoji: "" }
+        })
+      })
+    }
+  }
+
+  if (totalCategories === 0) return null
+  const pct = Math.round((totalShared / totalCategories) * 100)
+
+  return (
+    <div style={{ marginTop: 16 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 14 }}>
+        <div style={{ width: 40, height: 40, borderRadius: 12, background: "#F3EDFF", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18 }}>🎯</div>
+        <div>
+          <p style={{ fontFamily: F.sans, fontWeight: 600, fontSize: 14, color: F.dark, margin: 0 }}>
+            {pct}% interest overlap
+          </p>
+          <p style={{ fontFamily: F.sans, fontSize: 11, color: F.muted, margin: "1px 0 0" }}>
+            {totalShared} of {totalCategories} categories match
+          </p>
+        </div>
+      </div>
+
+      {overlaps.map((o, i) => (
+        <div key={i} style={{ background: "#FAFAFF", border: "1px solid #E8E2F5", borderRadius: 12, padding: "12px 14px", marginBottom: 8 }}>
+          <p style={{ fontFamily: F.sans, fontSize: 11, fontWeight: 600, color: "#8B7BB5", margin: "0 0 8px" }}>
+            {o.emoji} {o.category}
+          </p>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+            {o.shared.map((s, j) => (
+              <span key={j} style={{ fontFamily: F.sans, fontSize: 11, fontWeight: 500, background: "#EDE5FF", color: "#5B3E96", padding: "4px 10px", borderRadius: 10, display: "flex", alignItems: "center", gap: 4 }}>
+                {s.emoji} {s.label}
+              </span>
+            ))}
+          </div>
+        </div>
+      ))}
+
+      {overlaps.length === 0 && (
+        <p style={{ fontFamily: F.sans, fontSize: 12, color: F.muted, fontStyle: "italic" }}>
+          Different tastes — but opposites attract sometimes!
+        </p>
+      )}
+    </div>
+  )
+}
+
+// ─── MATCH SCREEN ────────────────────────────────────────
+
+function MatchScreen({ profile, matchData, onBack, onRespond }) {
+  const [revealed, setRevealed] = useState(false)
+  const [showFull, setShowFull] = useState(false)
+
+  useEffect(() => {
+    if (revealed) { const t = setTimeout(() => setShowFull(true), 600); return () => clearTimeout(t) }
+  }, [revealed])
+
+  // No match this week
+  if (!matchData) return (
+    <div style={{ padding: "32px 24px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: 500 }}>
+      <div style={{ width: 120, height: 120, borderRadius: "50%", background: "#F0E9DF", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 48, marginBottom: 20 }}>⏳</div>
+      <p style={{ fontFamily: F.serif, fontSize: 24, color: F.dark, margin: "0 0 8px", textAlign: "center" }}>No match yet this week</p>
+      <p style={{ fontFamily: F.sans, fontSize: 13, color: F.muted, textAlign: "center", maxWidth: 280, lineHeight: 1.5 }}>
+        Keep recommending for friends to unlock yours. Matches drop Sunday at 7pm.
+      </p>
+      <Btn onClick={onBack} style={{ marginTop: 28, padding: "14px 32px" }}>Back to home</Btn>
+    </div>
+  )
+
+  const match = matchData
+  const compat = calcCompat(profile.questionnaire, match.matched_questionnaire)
+  const vouches = match.vouches || []
+
+  // Not yet revealed
+  if (!revealed && match.match_status === 'pending') return (
+    <div style={{ padding: "32px 24px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: 500 }}>
+      <div style={{ width: 160, height: 160, borderRadius: "50%", background: F.warmBg, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 64, boxShadow: "0 20px 60px rgba(180,155,120,0.25)", cursor: "pointer" }} onClick={() => { setRevealed(true); onRespond(match.match_id, 'revealed') }}>💌</div>
+      <p style={{ fontFamily: F.serif, fontSize: 26, color: F.dark, margin: "28px 0 6px", textAlign: "center" }}>Your match is here</p>
+      <p style={{ fontFamily: F.sans, fontSize: 13, color: F.muted, textAlign: "center", maxWidth: 260, lineHeight: 1.5 }}>
+        {vouches.length > 0 ? `${vouches.length} friend${vouches.length > 1 ? 's' : ''} recommended this person for you` : 'Your friends picked someone for you this week'}
+      </p>
+      <Btn onClick={() => { setRevealed(true); onRespond(match.match_id, 'revealed') }} style={{ marginTop: 32, padding: "14px 40px" }}>Reveal match</Btn>
+    </div>
+  )
+
+  // Already revealed or just now revealed
+  if (!revealed) setRevealed(true)
+
+  return (
+    <div style={{ padding: "32px 24px" }}>
+      <Back onClick={onBack} label="Home" />
+
+      {/* Profile card */}
+      <div style={{ background: "linear-gradient(160deg, #FAF3E8 0%, #F0E5D5 100%)", borderRadius: 24, padding: "32px 24px", border: "1px solid #E8DDD0", textAlign: "center", position: "relative", overflow: "hidden" }}>
+        <div style={{ position: "absolute", top: -40, left: -40, width: 140, height: 140, borderRadius: "50%", background: "radial-gradient(circle, rgba(212,184,150,0.3) 0%, transparent 70%)" }} />
+        <span style={{ fontSize: 64, display: "block", marginBottom: 16 }}>{match.matched_photo}</span>
+        <p style={{ fontFamily: F.serif, fontSize: 28, color: F.dark, margin: "0 0 2px" }}>{match.matched_name}{match.matched_age ? `, ${match.matched_age}` : ''}</p>
+        <p style={{ fontFamily: F.sans, fontSize: 13, color: F.mid, margin: "8px auto 16px", lineHeight: 1.5, maxWidth: 280 }}>{match.matched_bio}</p>
+        <div style={{ display: "flex", justifyContent: "center", gap: 6, flexWrap: "wrap" }}>
+          {(match.matched_tags || []).map(t => <span key={t} style={{ fontFamily: F.sans, fontSize: 11, fontWeight: 500, background: "rgba(196,168,130,0.25)", color: "#5C4F3D", padding: "4px 12px", borderRadius: 20 }}>{t}</span>)}
+        </div>
+        {match.matched_neighborhood && (
+          <div style={{ display: "flex", gap: 10, justifyContent: "center", marginTop: 14, fontSize: 12, fontFamily: F.sans, color: "#8B7D6B" }}>
+            <span style={{ background: "rgba(255,255,255,0.5)", padding: "3px 10px", borderRadius: 8 }}>{match.matched_neighborhood}</span>
+          </div>
+        )}
+        {compat && (
+          <div style={{ marginTop: 16, display: "flex", justifyContent: "center" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, background: "rgba(255,255,255,0.5)", padding: "6px 14px", borderRadius: 10 }}>
+              <CompatRing pct={compat.pct} size={32} sw={2.5} />
+              <span style={{ fontFamily: F.sans, fontSize: 12, fontWeight: 600, color: F.mid }}>{compat.pct}% compatible</span>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Vouches */}
+      {(showFull || match.match_status !== 'pending') && vouches.length > 0 && (
+        <div style={{ marginTop: 20 }}>
+          <Label>Why your friends chose them</Label>
+          {vouches.map((v, i) => (
+            <div key={i} style={{ background: F.card, border: `1px solid ${F.border}`, borderRadius: 16, padding: "16px 18px", marginBottom: 10 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
+                <span style={{ fontSize: 16 }}>{v.recommender_photo}</span>
+                <span style={{ fontFamily: F.sans, fontWeight: 600, fontSize: 13, color: F.dark }}>{v.recommender_name}'s vouch</span>
+              </div>
+              <p style={{ fontFamily: F.sans, fontSize: 13, color: "#5C4F3D", margin: 0, lineHeight: 1.6, fontStyle: "italic" }}>"{v.vouch_note}"</p>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Actions */}
+      {(showFull || match.match_status !== 'pending') && (
+        <div style={{ display: "flex", gap: 10, marginTop: 24 }}>
+          {match.match_status !== 'passed' && match.match_status !== 'interested' ? (
+            <>
+              <button onClick={() => onRespond(match.match_id, 'passed')} style={{
+                flex: 1, padding: "14px 0", borderRadius: 14, border: "1px solid #E0D6CA",
+                background: F.card, color: F.mid, fontFamily: F.sans, fontSize: 13, fontWeight: 600, cursor: "pointer",
+              }}>Not for me</button>
+              <button onClick={() => onRespond(match.match_id, 'interested')} style={{
+                flex: 2, padding: "14px 0", borderRadius: 14, border: "none",
+                background: F.dark, color: "#FFF9F1", fontFamily: F.sans, fontSize: 13, fontWeight: 600, cursor: "pointer",
+              }}>I'm interested 💬</button>
+            </>
+          ) : (
+            <div style={{ width: "100%", textAlign: "center", padding: "14px 0", borderRadius: 14, background: match.match_status === 'interested' ? "#E8F0E0" : "#F7F3EE", border: `1px solid ${match.match_status === 'interested' ? "#C5D4B8" : F.border}` }}>
+              <span style={{ fontFamily: F.sans, fontSize: 13, fontWeight: 600, color: match.match_status === 'interested' ? F.green : F.muted }}>
+                {match.match_status === 'interested' ? "You're interested! ✨ We'll notify them." : "You passed on this one."}
+              </span>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
 // ─── MAIN APP ────────────────────────────────────────────
 
 export default function App() {
@@ -712,6 +1102,7 @@ export default function App() {
   const [selectedFriend, setSelectedFriend] = useState(null)
   const [selectedPerson, setSelectedPerson] = useState(null)
   const [personVouches, setPersonVouches] = useState([])
+  const [weeklyMatch, setWeeklyMatch] = useState(null)
 
   // Auth listener
   useEffect(() => {
@@ -747,9 +1138,13 @@ export default function App() {
     const { data: recsCount } = await supabase.rpc("recs_given_this_week", { uid: session.user.id })
     setRecsGiven(recsCount || 0)
 
-    // Circle: all profiles except self (friends of friends eventually, but start simple)
+    // Circle: all profiles except self
     const { data: allProfiles } = await supabase.from("profiles").select("*").neq("id", session.user.id).not("name", "eq", "")
     setCirclePeople(allProfiles || [])
+
+    // Weekly match
+    const { data: matchData } = await supabase.rpc("get_weekly_match", { uid: session.user.id })
+    setWeeklyMatch(matchData && matchData.length > 0 ? matchData[0] : null)
   }, [session])
 
   useEffect(() => { refreshData() }, [refreshData])
@@ -791,6 +1186,18 @@ export default function App() {
     setProfile(prev => ({ ...prev, questionnaire: answers }))
   }
 
+  const handleSaveInterests = async (interests) => {
+    await supabase.from("profiles").update({ interests }).eq("id", session.user.id)
+    setProfile(prev => ({ ...prev, interests }))
+  }
+
+  const handleMatchRespond = async (matchId, status) => {
+    const updates = { status }
+    if (status === 'revealed') updates.revealed_at = new Date().toISOString()
+    await supabase.from("matches").update(updates).eq("id", matchId)
+    setWeeklyMatch(prev => prev ? { ...prev, match_status: status } : null)
+  }
+
   const handleLogout = async () => {
     await supabase.auth.signOut()
     setProfile(null)
@@ -813,7 +1220,7 @@ export default function App() {
 
   if (!profile) return null
 
-  const activeTab = ["circle", "profile", "questionnaire"].includes(screen) ? "circle" : screen === "match" ? "match" : "home"
+  const activeTab = ["circle", "profile", "questionnaire", "interests"].includes(screen) ? "circle" : screen === "match" ? "match" : "home"
 
   return (
     <div style={{ maxWidth: 420, margin: "0 auto", minHeight: "100vh", background: F.bg, position: "relative", fontFamily: F.sans }}>
@@ -830,9 +1237,11 @@ export default function App() {
 
       {screen === "home" && <HomeScreen profile={profile} friends={friends} recsGiven={recsGiven} onNavigate={navigate} />}
       {screen === "recommend" && selectedFriend && <RecommendScreen forFriend={selectedFriend} circlePeople={circlePeople} onBack={() => setScreen("home")} onSubmit={handleRec} />}
+      {screen === "match" && <MatchScreen profile={profile} matchData={weeklyMatch} onBack={() => setScreen("home")} onRespond={handleMatchRespond} />}
       {screen === "circle" && <CircleScreen profile={profile} circlePeople={circlePeople} onNavigate={navigate} />}
       {screen === "profile" && selectedPerson && <ProfileScreen person={selectedPerson} profile={profile} vouches={personVouches} onBack={() => setScreen("circle")} />}
       {screen === "questionnaire" && <QuestionnaireScreen profile={profile} onBack={() => setScreen("circle")} onSave={handleSaveQ} />}
+      {screen === "interests" && <InterestsScreen profile={profile} onBack={() => setScreen("circle")} onSave={handleSaveInterests} />}
 
       {/* Bottom Nav */}
       <div style={{ position: "fixed", bottom: 0, left: "50%", transform: "translateX(-50%)", maxWidth: 420, width: "100%", padding: "12px 24px 28px", background: "rgba(253,249,243,0.95)", backdropFilter: "blur(10px)", borderTop: "1px solid #EDE7DF", display: "flex", justifyContent: "space-around" }}>
